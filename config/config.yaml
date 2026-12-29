@@ -1,0 +1,39 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+memory:
+  gpu-headroom-mib: 768
+models:
+  muse15:
+    model: /models/muse.rad
+    tp: 1
+    tp-wire: exact
+    # Native n_ctx_train
+    max-model-len: 1048576
+    # Single active session; others park in the prefix cache
+    max-num-seqs: 1
+    max-num-batched-tokens: 2048
+    # Lets 1M context fit in 32 GiB (bf16 doubles the KV pool)
+    kv-cache-dtype: i8
+    num-speculative-tokens: 15
+    draft-window: adaptive
+    draft-short-from: 3
+    # Keeps the tuned adaptive-spec path
+    draft-hybrid: off
+    # Parked-context tier — pre-allocated hard RAM, not a ceiling: 32768 MiB ≈ 5.08M tokens.
+    # Lower if your RAM is tight; the engine keeps the whole tier resident.
+    prefix-cache-mib: 32768
+    # Never idle-expire (default 3600 s drops conversations after 1 h idle)
+    prefix-cache-ttl: 0
+    # Sessions survive restarts
+    prefix-cache-save: /data/prefix-cache.bin
+    # Shared resume checkpoints (~60 MiB RAM each)
+    checkpoint-slots: 32
+    mm-max-patches: 16384
+    temp: 1.0
+    top-p: 0.95
+    top-k: 64
+    reasoning-effort-map:
+      max: xhigh
+    default-max-tokens: 16384
+    max-tokens-cap: 16384

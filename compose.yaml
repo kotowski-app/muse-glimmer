@@ -1,0 +1,34 @@
+name: radiance-muse
+
+services:
+  radiance-muse:
+    image: stilldeadcode/radiance:2.14.0@sha256:4ffffc0fc6415aedb17a276ee1eb28c2e49bb73b7756714040c02ae59ef571b2
+    pull_policy: if_missing
+    container_name: radiance-muse
+    # comes back at boot unless you stopped it yourself; crashes auto-restart
+    restart: unless-stopped
+    # Room for the graceful save write (data/prefix-cache.bin); set higher if your hard drive is slow
+    stop_grace_period: 90s
+    devices:
+      # AMD GPU kernel fusion driver (ROCm compute); one node serves all AMD GPUs
+      - /dev/kfd
+      # GPU render node — usually renderD129 when an iGPU is present (it takes
+      # D128), renderD128 on a discrete-only box. Verify: ls -l /dev/dri/by-path/ + lspci
+      - /dev/dri/renderD129
+    group_add:
+      # Host render GID (getent group render): devices are root:render 660; container runs as non-root 65532
+      - "992"
+    ports:
+      # Loopback-only; change the host address to expose on the LAN
+      - "127.0.0.1:18746:8000"
+    volumes:
+      - ./models/Muse-Glimmer-1.5-30B-IQ4R.rad:/models/muse.rad:ro
+      - ./config/config.yaml:/settings/config.yaml:ro
+      # Save-file dir; must be owned by 65532 (the engine's internal user)
+      - ./data:/data
+    command: ["--config", "/settings/config.yaml"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
