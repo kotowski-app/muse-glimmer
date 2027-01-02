@@ -69,9 +69,9 @@ No ROCm installation — the container is self-contained.
 3. Clone the repo to /opt — the standard location for third-party add-on software; any directory you own works, just keep ~30 GB free on that filesystem — and download the model (22.4 GiB), then verify the sha256 — expected: `ab4b0d5df3a23d80851ef94325d73519c2d259b972a2940c7cf20bf5e6fb5a09`:
 
    ```
-   sudo mkdir -p /opt/muse-glimmer && sudo chown "$(id -un):$(id -gn)" /opt/muse-glimmer
-   git clone https://github.com/kotowski-app/muse-glimmer /opt/muse-glimmer
-   cd /opt/muse-glimmer
+   sudo mkdir -p /opt/r9700-muse-glimmer && sudo chown "$(id -un):$(id -gn)" /opt/r9700-muse-glimmer
+   git clone https://github.com/kotowski-app/r9700-muse-glimmer /opt/r9700-muse-glimmer
+   cd /opt/r9700-muse-glimmer
    wget -O models/Muse-Glimmer-1.5-30B-IQ4R.rad \
      "https://huggingface.co/Danielkgr/Muse-Glimmer-1.5-30B-IQ4R-Radiance/resolve/main/Muse-Glimmer-1.5-30B-IQ4R.rad"
    sha256sum models/Muse-Glimmer-1.5-30B-IQ4R.rad
@@ -113,7 +113,7 @@ Add the provider to `~/.config/opencode/opencode.jsonc` (merge into an existing 
   "enabled_providers": ["radiance"],
   "providers": {
     "radiance": {
-      "name": "StillDeadcode's Radiance",
+      "name": "Radiance",
       "package": "@ai-sdk/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:18746/v1",
@@ -121,7 +121,7 @@ Add the provider to `~/.config/opencode/opencode.jsonc` (merge into an existing 
       },
       "models": {
         "muse15": {
-          "name": "Muse-Glimmer-1.5-30B IQ4R",
+          "name": "Muse-Glimmer-1.5-30B",
           "limit": { "context": 1048576 },
           "compatibility": { "reasoningField": "reasoning_content" },
           "capabilities": {
